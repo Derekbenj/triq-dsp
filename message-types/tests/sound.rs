@@ -30,7 +30,8 @@ fn a_stretch_of_sound_is_its_samples_and_what_they_are() -> triq::Result {
     let rt = Runtime::new(&format!("sound{}", std::process::id()))?;
     let (source, listener): (Source, Listener) = (rt.attach("source")?, rt.attach("listener")?);
     // The port says what it carries, as any tool reads it: samples, and a header that is called Audio.
-    let carried = &rt.inventory().nodes.iter().find(|node| node.name == "source").expect("the source").outputs[0];
+    let nodes = rt.inventory().nodes;
+    let carried = &nodes.iter().find(|node| node.name == "source").expect("the source").outputs[0];
     assert_eq!(carried.port.message.to_string(), "f32[] + Audio");
     rt.connect("source/sound", "listener/sound")?;
 
