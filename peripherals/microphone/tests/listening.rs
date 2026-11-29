@@ -4,7 +4,6 @@ use serde_json::{Value, json};
 use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Arc, Mutex};
-use std::time::{Duration, Instant};
 use triq::prelude::*;
 use triq::{NodeInfo, NodeState, Remote};
 use triq_dsp_message_types::Audio;
@@ -100,15 +99,11 @@ fn unique(tag: &str) -> String {
     format!("m{}-{}-{tag}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed))
 }
 
-/// A turn of the microphones' loop is 5 ms after the last, as the program's is.
-const TURN: Duration = Duration::from_millis(5);
-
 struct Bench<'r> {
     room: Pretend,
     listeners: Listeners<'r, Pretend>,
     remote: Remote,
     probe: Probe,
-    now: Instant,
 }
 
 impl<'r> Bench<'r> {
@@ -118,13 +113,12 @@ impl<'r> Bench<'r> {
         room.plug("Built-in", 48_000, 1);
         let probe: Probe = rt.attach("probe")?;
         let listeners = Listeners::new(rt, room.clone())?;
-        Ok(Self { room, listeners, remote: Remote::open(rt.name())?, probe, now: Instant::now() })
+        Ok(Self { room, listeners, remote: Remote::open(rt.name())?, probe })
     }
 
     /// The next turn of the microphones' loop.
     fn turn(&mut self) -> triq::Result {
-        self.now += TURN;
-        self.listeners.step(self.now)
+        self.listeners.step()
     }
 
     /// Create a microphone node, and listen to what it sends.

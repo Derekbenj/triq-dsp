@@ -24,6 +24,9 @@ serde = { version = "1", features = ["derive"] }
 # A setting read back from the JSON it was shown as must be the number it was: without this,
 # some come back one step of rounding away, and count as a change.
 serde_json = { version = "1", features = ["float_roundtrip"] }
+# What this computer's microphones are listened to with: CoreAudio on a Mac, ALSA on Linux,
+# WASAPI on Windows.
+cpal = "0.18"
 # A program with a window brings its own fonts; the tests need some too.
 egui = { version = "=0.37.0", features = ["default_fonts"] }
 egui_kittest = { version = "=0.37.0", features = ["wgpu", "snapshot"] }

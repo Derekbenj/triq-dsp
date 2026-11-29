@@ -10,3 +10,4 @@ triq.workspace = true
 triq-dsp-message-types.workspace = true
 serde.workspace = true
 serde_json.workspace = true
+cpal.workspace = true
