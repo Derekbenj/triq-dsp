@@ -104,8 +104,10 @@ pub(crate) fn looked_over(size: usize, shown: Frequencies, loudness: Loudness) -
             "lowest_hz is {lowest} and highest_hz {highest}: the highest is above the lowest, which is not under 0"
         )));
     }
-    if !(loudness.floor_db < loudness.ceiling_db) {
-        let (floor, ceiling) = (loudness.floor_db, loudness.ceiling_db);
+    let (floor, ceiling) = (loudness.floor_db, loudness.ceiling_db);
+    // A loudness that is no number is under nothing and over nothing.
+    let apart = floor < ceiling;
+    if !apart {
         return Err(refused(format!("floor_db is {floor} and ceiling_db {ceiling}: the ceiling is above the floor")));
     }
     Ok(())
