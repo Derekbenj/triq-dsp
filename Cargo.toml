@@ -5,6 +5,7 @@ resolver = "3"
 # A new one is a folder in its category and a line here.
 members = [
     "message-types",
+    "peripherals/microphone",
 ]
 
 [workspace.package]

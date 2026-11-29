@@ -749,6 +749,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "triq-peripheral-microphone"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "triq",
+ "triq-dsp-message-types",
+]
+
+[[package]]
 name = "unicode-ident"
 version = "1.0.27"
 source = "registry+https://github.com/rust-lang/crates.io-index"

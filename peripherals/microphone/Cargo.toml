@@ -1,0 +1,12 @@
+[package]
+name = "triq-peripheral-microphone"
+description = "This computer's microphones as triq nodes"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+
+[dependencies]
+triq.workspace = true
+triq-dsp-message-types.workspace = true
+serde.workspace = true
+serde_json.workspace = true
