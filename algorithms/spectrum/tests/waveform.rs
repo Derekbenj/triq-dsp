@@ -39,6 +39,7 @@ fn a_waveform_view_draws_the_newest_of_the_sound_it_hears_and_says_how_loud_it_i
     assert!(shows(&harness, "48000 Hz") && shows(&harness, "1 channel"), "{:?}", written(&harness));
     assert!(shows(&harness, "rms -9.0 dB") && shows(&harness, "0.50 s"), "{:?}", written(&harness));
     assert!(!shows(&harness, "lost"), "{:?}", written(&harness));
+    picture(&mut harness, "waveform.png");
     // It shows the newest: quieter sound takes the place of the louder as it comes.
     let next = play(&source, 440.0, 0.125, next, 0.5)?;
     assert!(until_shows(&mut harness, "peak -18.1 dB"), "{:?}", written(&harness));

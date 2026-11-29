@@ -4,7 +4,7 @@
 //! sound. Each view is a node the runtime runs; the window draws what it left.
 #![allow(dead_code)]
 use egui_kittest::Harness;
-use egui_kittest::kittest::Queryable;
+use egui_kittest::kittest::{NodeT, Queryable};
 use std::f32::consts::TAU;
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::time::{Duration, Instant};
@@ -64,7 +64,17 @@ pub fn until_shows<K>(harness: &mut Window<'_, K>, label: &str) -> bool {
 
 /// Everything that is written in the window, for when a test does not find what it looks for.
 pub fn written<K>(harness: &Window<'_, K>) -> Vec<String> {
-    harness.query_all_by_role(egui::accesskit::Role::Label).filter_map(|label| label.label()).collect()
+    let labels = harness.query_all_by_role(egui::accesskit::Role::Label);
+    labels.filter_map(|label| label.accesskit_node().label()).collect()
+}
+
+/// Save a picture of the window, for a human to look at. Drawing it needs a GPU.
+pub fn picture<K>(harness: &mut Window<'_, K>, name: &str) {
+    harness.run_steps(2);
+    match harness.render() {
+        Ok(image) => image.save(std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join(name)).expect("save a picture"),
+        Err(reason) => eprintln!("no picture: {reason}"),
+    }
 }
 
 /// One channel at 48 kHz.
