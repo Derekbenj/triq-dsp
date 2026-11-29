@@ -1,0 +1,18 @@
+[package]
+name = "triq-algorithm-spectrum"
+description = "Which frequencies a sound is made of, and views of sound that draw it"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+
+[dependencies]
+triq.workspace = true
+triq-dsp-message-types.workspace = true
+serde.workspace = true
+# The program is a window of views.
+triq-views = { workspace = true, features = ["window"] }
+
+[dev-dependencies]
+serde_json.workspace = true
+egui.workspace = true
+egui_kittest.workspace = true

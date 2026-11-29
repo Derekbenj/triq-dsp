@@ -6,6 +6,7 @@ resolver = "3"
 members = [
     "message-types",
     "peripherals/microphone",
+    "algorithms/spectrum",
 ]
 
 [workspace.package]
