@@ -88,20 +88,25 @@ pub fn decibels(loud: f32) -> f32 {
 /// The loudest of some frequencies, among the places from `from` up to `to`: where it is, as a
 /// place that may lie between two, and how loud. None where there is no place to look at.
 ///
-/// A frequency between two places is spread over both. Where the loudest place is louder
-/// than both its neighbours, a curve is laid through the three, as decibels, and its top is
-/// taken: that finds the frequency many times finer than the places are apart.
+/// A sine between two places is spread over both. In a stretch weighed as [`amplitudes`]
+/// weighs it, how loud the louder neighbour is beside the loudest place says just how far
+/// towards it the sine lies, and how much louder it is than the place reads: that finds a
+/// frequency many times finer than the places are apart. It is done where the loudest place
+/// is louder than both its neighbours; any other is the edge of something louder outside.
 pub fn peak(amplitudes: &[f32], from: usize, to: usize) -> Option<(f32, f32)> {
     let to = to.min(amplitudes.len());
     let at = (from..to).max_by(|one, other| amplitudes[*one].total_cmp(&amplitudes[*other]))?;
+    let here = amplitudes[at];
     let (before, after) = (at.checked_sub(1).and_then(|at| amplitudes.get(at)), amplitudes.get(at + 1));
     match (before, after) {
-        (Some(before), Some(after)) if *before < amplitudes[at] && *after < amplitudes[at] => {
-            let [before, here, after] = [*before, amplitudes[at], *after].map(decibels);
-            let aside = 0.5 * (before - after) / (before - 2.0 * here + after);
-            let loud = here - 0.25 * (before - after) * aside;
-            Some((at as f32 + aside, 10f32.powf(loud / 20.0)))
+        (Some(before), Some(after)) if *before < here && *after < here => {
+            let (beside, towards) = if after > before { (*after, 1.0) } else { (*before, -1.0) };
+            let beside = beside / here;
+            let aside = ((2.0 * beside - 1.0) / (beside + 1.0)).clamp(0.0, 0.5);
+            let turn = std::f32::consts::PI * aside;
+            let louder = if aside < 1e-4 { 1.0 } else { turn * (1.0 - aside * aside) / turn.sin() };
+            Some((at as f32 + towards * aside, here * louder))
         }
-        _ => Some((at as f32, amplitudes[at])),
+        _ => Some((at as f32, here)),
     }
 }

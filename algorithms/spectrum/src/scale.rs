@@ -64,3 +64,49 @@ impl Frequencies {
         }
     }
 }
+
+/// How loud is shown, in decibels: what is drawn at the bottom, and what at the top.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Loudness {
+    pub floor_db: f32,
+    pub ceiling_db: f32,
+}
+
+impl Loudness {
+    /// Where a loudness is: 0 at the floor or under it, 1 at the ceiling or over it.
+    pub fn place(&self, db: f32) -> f32 {
+        ((db - self.floor_db) / (self.ceiling_db - self.floor_db)).clamp(0.0, 1.0)
+    }
+
+    /// The loudnesses that are written beside it: every 20 dB that is a multiple of 20.
+    pub fn marks(&self) -> Vec<f32> {
+        let first = (self.floor_db / 20.0).ceil() as i32;
+        (first..).map(|times| times as f32 * 20.0).take_while(|db| *db <= self.ceiling_db).collect()
+    }
+}
+
+/// What is wrong with a setting, as whoever asked for it is told.
+pub(crate) fn refused(what: String) -> triq::Error {
+    triq::Error::Mismatch(what)
+}
+
+/// Settings every view of frequencies has, looked over: how many samples a transform takes,
+/// the frequencies shown, and the loudness shown. What cannot be is said.
+pub(crate) fn looked_over(size: usize, shown: Frequencies, loudness: Loudness) -> triq::Result {
+    if !(size.is_power_of_two() && (64..=65536).contains(&size)) {
+        return Err(refused(format!(
+            "size is {size}: a transform takes a power of two many samples, from 64 to 65536"
+        )));
+    }
+    if !(shown.lowest >= 0.0 && shown.highest > shown.lowest) {
+        let (lowest, highest) = (shown.lowest, shown.highest);
+        return Err(refused(format!(
+            "lowest_hz is {lowest} and highest_hz {highest}: the highest is above the lowest, which is not under 0"
+        )));
+    }
+    if !(loudness.floor_db < loudness.ceiling_db) {
+        let (floor, ceiling) = (loudness.floor_db, loudness.ceiling_db);
+        return Err(refused(format!("floor_db is {floor} and ceiling_db {ceiling}: the ceiling is above the floor")));
+    }
+    Ok(())
+}
