@@ -1,0 +1,9 @@
+[package]
+name = "triq-dsp-message-types"
+description = "The messages that triq nodes for sound send each other"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+
+[dependencies]
+triq.workspace = true
