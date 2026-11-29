@@ -20,7 +20,7 @@ fn a_column_is_made_for_every_quarter_of_a_transform_that_is_heard() -> triq::Re
     let mut fall = Spectrogram::default();
     fall.set(SpectrogramParams { seconds: 1.0, ..Default::default() })?;
     let mono = Audio { rate: RATE, channels: 1, first: 0 };
-    let mut hear = |fall: &mut Spectrogram, hz: f32, first: u64, frames: usize| {
+    let hear = |fall: &mut Spectrogram, hz: f32, first: u64, frames: usize| {
         fall.take(&sine(hz, 0.5, first, frames), Audio { first, ..mono });
         first + frames as u64
     };
@@ -85,20 +85,20 @@ fn a_spectrogram_view_shows_how_the_frequencies_of_a_sound_change() -> triq::Res
     assert!(shows(&harness, "a column every 10.7 ms"), "{:?}", written(&harness));
     picture(&mut harness, "spectrogram.png");
 
-    // As it is drawn: under the words it is as high as 0 to 8 kHz, evenly, so 1 kHz is an
-    // eighth of the way up and 3 kHz three eighths. The brightest of a quarter of the way
-    // across is the first, and of three quarters across the second. Drawing it needs a GPU.
-    let top = harness.get_by_label_contains("samples").rect().bottom();
+    // As it is drawn: from under the words to the bottom, as far from the window's edge as the
+    // words are from its side, it is as high as 0 to 8 kHz, evenly. So 1 kHz is an eighth of
+    // the way up and 3 kHz three eighths: the brightest of a quarter of the way across is the
+    // first, and of three quarters across the second. Drawing it needs a GPU.
+    let words = harness.get_by_label_contains("samples").rect();
     harness.run_steps(2);
     if let Ok(drawn) = harness.render() {
-        let (wide, high) = (drawn.width() as f32, drawn.height() as f32);
-        let scale = high / 420.0;
+        let scale = drawn.height() as f32 / 420.0;
+        let (top, bottom) = ((words.bottom() + 3.0) * scale, (420.0 - words.left()) * scale);
         let brightest = |across: f32| {
-            let x = (across * wide) as u32;
+            let x = (across * drawn.width() as f32) as u32;
             let light = |y: &u32| drawn.get_pixel(x, *y).0[..3].iter().map(|part| u32::from(*part)).sum::<u32>();
-            let y = ((top * scale) as u32 + 4..drawn.height() - 4).max_by_key(light).expect("a row");
-            // Which frequency that row is: from the bottom of the window up.
-            8000.0 * (high - y as f32) / (high - top * scale)
+            let y = (top as u32 + 2..bottom as u32 - 2).max_by_key(light).expect("a row");
+            8000.0 * (bottom - y as f32) / (bottom - top)
         };
         let (first, second) = (brightest(0.25), brightest(0.75));
         assert!((first - 1000.0).abs() < 150.0 && (second - 3000.0).abs() < 150.0, "{first} Hz and {second} Hz");
