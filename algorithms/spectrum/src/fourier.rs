@@ -9,7 +9,7 @@ use std::f32::consts::TAU;
 /// is a quarter of a wave behind it.
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
 pub struct Complex {
-    pub re: f32,
+    pub re: f32, // what is in step with the wave
     pub im: f32,
 }
 
@@ -25,7 +25,7 @@ pub fn transform(values: &mut [Complex]) {
     if size < 2 {
         return;
     }
-    assert!(size.is_power_of_two(), "the transform takes a power of two many numbers, not {size}");
+    assert!(size.is_power_of_two(), "the transform takes a power of two of numbers, and {size} is none");
     let bits = size.trailing_zeros();
     for at in 0..size {
         let backwards = at.reverse_bits() >> (usize::BITS - bits);
@@ -33,6 +33,7 @@ pub fn transform(values: &mut [Complex]) {
             values.swap(at, backwards);
         }
     }
+    debug_assert!(bits > 0, "two numbers or more have a bit to turn round");
     // Every turn there is: so many of them make half a turn backwards.
     let turns: Vec<(f32, f32)> = (0..size / 2).map(|at| (-TAU * at as f32 / size as f32).sin_cos()).collect();
     let mut half = 1;
