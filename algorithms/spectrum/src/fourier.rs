@@ -33,6 +33,7 @@ pub fn transform(values: &mut [Complex]) {
             values.swap(at, backwards);
         }
     }
+    //this is crazy;
     debug_assert!(bits > 0, "two numbers or more have a bit to turn round");
     // Every turn there is: so many of them make half a turn backwards.
     let turns: Vec<(f32, f32)> = (0..size / 2).map(|at| (-TAU * at as f32 / size as f32).sin_cos()).collect();
@@ -61,6 +62,10 @@ pub fn transform(values: &mut [Complex]) {
 ///
 /// Of a stretch that is no power of two long, the newest power of two many samples are taken.
 pub fn amplitudes(samples: &[f32]) -> Vec<f32> {
+    if samples.len() == 1 {
+        return vec![samples[0].abs()];
+    }
+
     let size = if samples.is_empty() { 0 } else { 1 << samples.len().ilog2() };
     let newest = &samples[samples.len() - size..];
     let weight = |at: usize| 0.5 - 0.5 * (TAU * at as f32 / size as f32).cos();
@@ -100,7 +105,9 @@ pub fn peak(amplitudes: &[f32], from: usize, to: usize) -> Option<(f32, f32)> {
     let here = amplitudes[at];
     let (before, after) = (at.checked_sub(1).and_then(|at| amplitudes.get(at)), amplitudes.get(at + 1));
     match (before, after) {
-        (Some(before), Some(after)) if *before < here && *after < here => {
+        (Some(before), Some(after))
+            if here > 0.0 && *before <= here && *after <= here && (*before < here || *after < here) =>
+        {
             let (beside, towards) = if after > before { (*after, 1.0) } else { (*before, -1.0) };
             let beside = beside / here;
             let aside = ((2.0 * beside - 1.0) / (beside + 1.0)).clamp(0.0, 0.5);
